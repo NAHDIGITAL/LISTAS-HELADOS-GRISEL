@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grisel Helados - Lista de Precios</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FFD700; font-family: Arial, sans-serif; padding-bottom: 40px; }
+
+#encabezado {
+  background: #1a1a2e;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#encabezado h1 { color: #FFD700; font-size: 18px; }
+#encabezado p  { color: #aaa; font-size: 11px; margin-top: 2px; }
+
+#aviso {
+  background: #e63946;
+  color: white;
+  text-align: center;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#contenido { max-width: 960px; margin: 24px auto; padding: 0 12px; }
+
+.seccion { margin-bottom: 28px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+
+.titulo-sec {
+  padding: 10px 16px;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.scroll { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: #FFFDE7; }
+thead tr { background: #FFD700; }
+th { padding: 8px; text-align: right; font-weight: bold; color: #111; white-space: nowrap; }
+th:first-child { text-align: left; padding-left: 12px; }
+td { padding: 5px 8px; border-bottom: 1px solid #FFE082; color: #111; }
+td:first-child { padding-left: 12px; }
+tr:nth-child(even) td { background: #FFF8E1; }
+
+td.num { text-align: right; color: #666; }
+td.editable { text-align: right; padding: 3px 6px; cursor: pointer; }
+td.editable:hover { background: rgba(255,200,0,0.3) !important; }
+
+.valor { display: block; text-align: right; padding: 2px 4px; border-radius: 3px; }
+.valor.sug { color: #e63946; font-weight: bold; }
+
+input.edit {
+  width: 100%;
+  border: 2px solid #FFD700;
+  border-radius: 3px;
+  padding: 2px 5px;
+  font-size: 13px;
+  text-align: right;
+  background: #fffde7;
+  outline: none;
+}
+
+#pie { text-align: center; color: #7a5c00; font-size: 12px; margin-top: 10px; }
+
+#btnGuardar {
+  background: #FFD700;
+  color: #111;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#btnGuardar:hover { background: #FFC200; }
+#btnGuardar.listo { background: #2ecc71; color: white; }
+</style>
+</head>
+<body>
+
+<div id="encabezado">
+  <div>
+    <h1>&#127846; GRISEL HELADOS</h1>
+    <p>Lista de precios editable &mdash; Ricardo Balb&iacute;n 5365, San Miguel</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span style="color:#FFD700;font-size:11px;">&#9998; Clic en cualquier precio para editar</span>
+    <button id="btnGuardar" onclick="guardarPagina()">&#8595; GUARDAR P&Aacute;GINA</button>
+  </div>
+</div>
+
+<div id="aviso">&#9888; PRECIOS EN EFECTIVO &mdash; LOS PRECIOS PUEDEN VARIAR SIN PREVIO AVISO</div>
+
+<div id="contenido"></div>
+<div id="pie">Grisel Helados &bull; &Uacute;nica sucursal: Ricardo Balb&iacute;n 5365, San Miguel</div>
+
+<script>
+
+var datos = [
+  {
+    titulo: "LINEA ACAPULCO", color: "#c0392b",
+    filas: [
+      ["P. de Aguacombinado",                        40,  250,      10000,  400],
+      ["P. Crema surtida (F/DDL20u- CH/VAI20)",      40,  325,      13000,  400],
+      ["P. Crema Combinados (FR-VAI)",                40,  385,      15400,  450],
+      ["P. Crema Asustadito",                         30,  463.33,   13900,  450],
+      ["P. Bombon",                                   40,  405,      16200,  500],
+      ["Cono Bola (DDL-AMER-CHOC-CROC.A)",           14,  900,      12600,  1000],
+      ["Cono Duo (FR/AM)",                            14,  978.57,   13700,  1100],
+      ["Pote 360cc",                                  12,  1133.33,  13600,  1100],
+      ["Pote X 500 telgopor (llevando +2u)",          "",  "",       3000,   3500],
+      ["Pote x 2lts. F/LI/CH/DDL (llevando +2u)",    "",  "",       5500,   6000],
+      ["Pote x 3lts. (llevando +2u)",                 "",  "",       8500,   9100],
+      ["Pote x 5lts. (llevando +2u)",                 "",  "",       12000,  13000]
+    ]
+  },
+  {
+    titulo: "LINEA DOLCE NEVE", color: "#2471a3",
+    filas: [
+      ["P. de Agua Frutales",                         20,  350,      7000,   400],
+      ["P. de Zombi agua con crema",                  20,  500,      10000,  600],
+      ["P. de Agua Power",                            24,  683.33,   16400,  800],
+      ["Cono Americano (FR/AM)",                      14,  1114.29,  15600,  1100],
+      ["Cono Crocante (DDL/CH)",                      14,  1114.29,  15600,  1300],
+      ["Cono Ecco Dolce Neve 1/2/3/4",                14,  1300,     18200,  1500],
+      ["P. Sombrero Loco/Gol/Emogi 2",                30,  583.33,   17500,  650],
+      ["P. Granizado ddl",                            30,  526.67,   15800,  650],
+      ["P. Bombon",                                   20,  660,      13200,  800],
+      ["P. Bombon Cocantino",                         12,  983.33,   11800,  1150],
+      ["P. Bombon Piu (Bla-Alm-Clas)",                11,  1436.36,  15800,  1700],
+      ["Alfajor",                                     16,  1081.25,  17300,  1200],
+      ["Tacita Fiesta",                               24,  604.17,   14500,  700],
+      ["Copa Cream",                                  12,  1208.33,  14500,  1400],
+      ["Pote X 300cc QUEEN (llevando +2u)",           "",  "",       3000,   3300],
+      ["Pote X 1lts QUEEN (llevando +2u)",            "",  "",       5500,   6000],
+      ["Pote x 2lts QUEEN (llevando +2u)",            "",  "",       8200,   8700],
+      ["Pote x 3lts QUEEN (llevando +2u)",            "",  "",       10400,  11000],
+      ["Pote x 5lts QUEEN (llevando +2u)",            "",  "",       15700,  17000],
+      ["Postre Torta (pionono/ch-vai)-(frut/amr)",    "",  "",       9000,   9600]
+    ]
+  },
+  {
+    titulo: "LINEA ICE FRUTIS", color: "#e94560",
+    filas: [
+      ["P. de Agua (F-L-A-U-N)",                      40,  125,      5000,   200],
+      ["P. de Agua Twister (F-L-U-A-N-PICODU)",       30,  210,      6300,   300],
+      ["P. de Agua Twister Pico Rico",                 30,  243.33,   7300,   300],
+      ["P. de Agua Twister Pico C.Crema",              31,  250,      7750,   400],
+      ["P. Bombon Icebom",                             24,  458.33,   11000,  600],
+      ["P. Bombon Crocante",                           24,  491.67,   11800,  600],
+      ["P. Bombon Amigo (OSITO)",                      20,  535,      10700,  700],
+      ["P. Bombon ALFA blanco o negro",                18,  566.67,   10200,  750],
+      ["P. Crema (F-V-DDL-CH)",                        30,  210,      6300,   300],
+      ["P. Crema duo (F/A O CH/DDL)",                  24,  339.58,   8150,   500],
+      ["P. Risas",                                     20,  425,      8500,   600],
+      ["Cono Crock (DDL-AMER-CHOC)",                   14,  796.43,   11150,  1200],
+      ["Tacita Fama",                                  18,  494.44,   8900,   700],
+      ["Tacita Estrella",                              12,  750,      9000,   1000],
+      ["Cassatas (DDL/OREO/REINA/TRAMO/BS)",           12,  741.67,   8900,   1000],
+      ["Pote 360cc",                                   12,  875,      10500,  1200],
+      ["Pote x 3lts (llevando +2u)",                   "",  "",       6850,   9600],
+      ["Pote x 5lts (llevando +2u)",                   "",  "",       10800,  15000],
+      ["Pote X 1400cc (llevando +2u)",                 "",  3050,     "",     4300]
+    ]
+  },
+  {
+    titulo: "VARIAS LINEAS", color: "#0f3460",
+    filas: [
+      ["P. de Agua Crash (F-U-A-N-L-M)",              40,  82.5,     3300,   100],
+      ["P. de Agua Duo Crash",                         40,  100,      4000,   150],
+      ["P. de Agua CHUPACHU-SURTIDO",                  50,  240,      12000,  400],
+      ["P. de Agua XL-SURTIDO",                        30,  400,      12000,  600],
+      ["Vaso postre Valentina / La Nota",               8,   1675,     13400,  400],
+      ["P. Agua La Crema (chicle o cereza)",            40,  "",       "",     100],
+      ["P. Bombon TITAN",                              30,  266.67,   8000,   400],
+      ["P. Bombon TITAN TORNEADO",                     24,  479.17,   11500,  600],
+      ["P. Crema TITAN (ch-vai-ddl-fr)",               30,  183.33,   5500,   250]
+    ]
+  },
+  {
+    titulo: "SEYTU - LINEA IMPULSIVA", color: "#6c3483",
+    filas: [
+      ["P. de Agua A",   24,  600,      14400,  900],
+      ["P. de Agua B",   24,  454.17,   10900,  700],
+      ["P. de Agua C",   24,  454.17,   10900,  700],
+      ["P. de Agua D",   24,  583.33,   14000,  800],
+      ["P. de Agua E",   36,  397.22,   14300,  600],
+      ["P. de Agua F",   24,  650,      15600,  900],
+      ["P. de Crema",    24,  529.17,   12700,  800],
+      ["P. Granizado",   24,  604.17,   14500,  900],
+      ["P. Light-Fu",    24,  1020.83,  24500,  1400],
+      ["P. Bombon A",    24,  791.67,   19000,  1100],
+      ["P. Bombon B",    24,  833.33,   20000,  1100],
+      ["P. Carita (F)",  20,  725,      14500,  1000],
+      ["P. SeiBom",      16,  1250,     20000,  1800],
+      ["Alfajor",        16,  1050,     16800,  1500],
+      ["Cono Tu (A)",    14,  1450,     20300,  2000],
+      ["Copa Seibo",     12,  1500,     18000,  2000]
+    ]
+  },
+  {
+    titulo: "SEYTU - LINEA GASTRONOMICA (caja o x10u)", color: "#d35400",
+    filas: [
+      ["Tricolor (FR)",  20,  860,      17200,  1200],
+      ["Almendrado",     20,  860,      17200,  1200],
+      ["Bombon Su",      20,  940,      18800,  1300],
+      ["Bombon Es",      24,  1045.83,  25100,  1500]
+    ]
+  },
+  {
+    titulo: "SEYTU - LINEA HOGARE&Ntilde;A (por mayor +2u)", color: "#1e8449",
+    filas: [
+      ["Tricolor (FR)",  8,  "",  7400,   10000],
+      ["Tricolor Lig",   6,  "",  8700,   12000],
+      ["Almendrado",     8,  "",  8700,   12000],
+      ["Minitorta c",    8,  "",  9300,   13000],
+      ["Bombon Su",      8,  "",  8400,   12000],
+      ["Alfajor (Clas)", 8,  "",  9300,   13000],
+      ["Alfajor SEIC",   8,  "",  12500,  17000],
+      ["Escoces (B)",    8,  "",  9300,   13000],
+      ["Barrita (DD)",   8,  "",  8400,   11000]
+    ]
+  },
+  {
+    titulo: "FRI FRI - LINEA IMPULSIVA", color: "#c0392b",
+    filas: [
+      ["Pinguii/Carita (DDL/VA - CH/AM)", 20, 390,    7800,  500],
+      ["Copa Snow (FR/VA/AM)",             6,  1450,   8700,  1900],
+      ["Crema Mix (DDL/AM - CH/AM - FR)", 30, 266.67, 8000,  350],
+      ["Crema Patachuli CH-AM / FRU-",    20, 390,    7800,  500]
+    ]
+  },
+  {
+    titulo: "FRY CREAM", color: "#2980b9",
+    filas: [
+      ["Palibon Frutilla o Menta",             30,  250,    7500,  400],
+      ["Canon DDL (bano negro) o CHOC",        14,  500,    7000,  700],
+      ["P. Cremmy Choc/DDL/Frut",              30,  200,    6000,  300],
+      ["P. Cremmy Bombon Frut o DDL",          30,  253.33, 7600,  400],
+      ["P. Agua Melon",                         40,  175,    7000,  250],
+      ["P. Agua Frambuesa Palifrut",            40,  157.5,  6300,  250],
+      ["Pote X 380",                            12,  666.67, 8000,  900],
+      ["Copa (casata) BS/CHO/MENTA/FR",         12,  641.67, 7700,  850],
+      ["Pote 1Lts Cremmy",                      "",  "",     2500,  4000],
+      ["Pote 2Lts Cremmy",                      "",  "",     3500,  5000],
+      ["Pote 3Lts Cremmy",                      "",  "",     4200,  5500],
+      ["Pote 5Lts Cremmy",                      "",  "",     7000,  9000],
+      ["Torta Bomb/Fiesta",                     "",  "",     6000,  8000]
+    ]
+  },
+  {
+    titulo: "GEORGALOS / ARCOR", color: "#b7950b",
+    filas: [
+      ["Torta Aguila Sin TACC",                        "",  "",       23600,  3000],
+      ["Postre Helado Bon o Bon / Chocotorta x6u.",    "",  "",       14000,  18000],
+      ["Postres Helados varios Sin TACC",              "",  "",       13900,  18000],
+      ["Potes 450cc Sin TACC (varios sabores)",        "",  "",       6700,   9000],
+      ["Pote Duo (Agui/Block-DDL/Blanco/Bon-Roclet)",  "",  "",       9600,   12500],
+      ["Bomboncitos Block / Bon o Bon / Cofler DDL",   "",  "",       7500,   9500],
+      ["Pote Toddy (por mayor +2u)",                   "",  6700,     "",     9000],
+      ["Pote Mantecol (por mayor +2u)",                "",  "",       "",     9000],
+      ["Bomboncito Mantecol (por mayor +2u)",          "",  7500,     "",     9500],
+      ["Barra Mantecol o Toddy (por mayor +2u)",       "",  12500,    "",     15600],
+      ["Barrita Mantecol",                             21,  1676.19,  35200,  2200],
+      ["Palito Full Mani",                             18,  2583.33,  46500,  3500],
+      ["Palito Agua Flynn Paff",                       24,  1029.17,  24700,  1500],
+      ["Palito Crema de la Selva",                     24,  1220.83,  29300,  1600],
+      ["Cono Toddy x14u.",                             14,  3164.29,  44300,  5000],
+      ["Cono Mantecol x14u.",                          14,  3164.29,  44300,  5000],
+      ["Vacalin (tortas)",                             "",  18000,    "",     25000]
+    ]
+  },
+  {
+    titulo: "BALDES TAN CREAM", color: "#922b21",
+    filas: [
+      ["Tan Cream COMUN - Anana, Durazno, Frutilla al Agua, Frutos del Bosque, Maracuya, Limon, Cielo, Vainilla, Americana", "", "", 23500, ""],
+      ["Tan Cream ESPECIALES - DDL, DDL Granizado, Chocolate, Choc Blanco, Banana Split, Flan c/DDL, Granizado, Frutilla, Kinoto al Wisky, Menta Granizada, Mantecol, Limon con Gancia, Naranja c/Frutillas", "", "", 27000, ""],
+      ["Tan Cream EXTRAS - Choc c/Almendras, Choc Granizado, Choc Split, Choc Bariloche, Choc Nevado, Tramontana, Oreo, Reina, Cereza, Frutilla Granizada, DDL Relleno, Sambayon, Rusa, Almendrado, Tiramisu", "", "", 29600, ""],
+      ["Tan Cream SUPER - Cabsha, Marroc, Kinder, DDL Bombon, Super DDL", "", "", 33400, ""]
+    ]
+  },
+  {
+    titulo: "BALDES ICE FRUTIS", color: "#1e8449",
+    filas: [
+      ["Ice Fruit AGUA - Anana, Durazno, Frutilla, Frutos del Bosque, Limon", "", "", 19300, ""],
+      ["Ice Fruit COMUN", "", "", 21600, ""],
+      ["Ice Fruit ESPECIALES - DDL, DDL Granizado, Choc, Choc Blanco, Banana Split, Flan c/DDL, Granizado, Frutilla, Mantecol, Kinoto, Menta Granizada", "", "", 25300, ""],
+      ["Ice Fruit EXTRAS - Choc c/Almendras, ChocGranizado, Choc Tentacion, Choco Nevado, Tramontana, Oreo, Reina, Cereza, DDL Bombon, Kinder, Rusa, Super DDL, Amarena, Mascarpone, Sambayon, Almendrado, Tiramisu, Arcoiris, Choc Dubai", "", "", 28850, ""],
+      ["CHEVANNE - Alfajor Zafarrancho", "", "", 28900, ""],
+      ["CHEVANNE - Yogurt con frutos rojos", "", "", 28900, ""]
+    ]
+  },
+  {
+    titulo: "INSUMOS", color: "#555555",
+    filas: [
+      ["Capelina x100uni.",         "", "", 39000, ""],
+      ["Termico 1/4 x 20 U.",       "", "", 4000,  ""],
+      ["Termico 1/2 x 20 U.",       "", "", 7000,  ""],
+      ["Termico de Kg. x 20 U.",    "", "", 9100,  ""],
+      ["Vasito 360 s/tapa x 25 U.", "", "", 3500,  ""],
+      ["Vasito 120 s/Tapa x 25 U.", "", "", 3000,  ""],
+      ["Vasito milkshake x10u",     "", "", 3500,  ""],
+      ["Vasito Verde s/tapa x 100", "", "", 6000,  ""],
+      ["Bocha",                     "", "", 40000, ""],
+      ["Servilletero",              "", "", 6000,  ""],
+      ["Cucuruchon x 160 U.",       "", "", 32000, ""]
+    ]
+  }
+];
+
+function formatoPrecio(v) {
+  if (v === "" || v === null || v === undefined) return "-";
+  var n = parseFloat(v);
+  if (isNaN(n)) return "-";
+  return "$" + n.toLocaleString("es-AR", {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+
+function hacerCeldaEditable(td, secIdx, filIdx, colIdx) {
+  td.className = "editable";
+  td.onclick = function() {
+    var valorActual = datos[secIdx].filas[filIdx][colIdx];
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "edit";
+    input.value = (valorActual === "" ? "" : String(valorActual));
+    td.innerHTML = "";
+    td.appendChild(input);
+    input.focus();
+    input.select();
+
+    function confirmar() {
+      var txt = input.value.trim().replace(/[^0-9.]/g, "");
+      var nuevo = (txt === "") ? "" : parseFloat(txt);
+      if (isNaN(nuevo)) nuevo = "";
+      datos[secIdx].filas[filIdx][colIdx] = nuevo;
+      var span = document.createElement("span");
+      span.className = "valor" + (colIdx === 4 ? " sug" : "");
+      span.textContent = formatoPrecio(nuevo);
+      td.innerHTML = "";
+      td.appendChild(span);
+      var btn = document.getElementById("btnGuardar");
+      btn.textContent = "Guardar pagina";
+      btn.className = "";
+    }
+    input.onblur = confirmar;
+    input.onkeydown = function(e) {
+      if (e.key === "Enter") { input.blur(); }
+      if (e.key === "Escape") {
+        var span = document.createElement("span");
+        span.className = "valor" + (colIdx === 4 ? " sug" : "");
+        span.textContent = formatoPrecio(datos[secIdx].filas[filIdx][colIdx]);
+        td.innerHTML = "";
+        td.appendChild(span);
+      }
+    };
+  };
+}
+
+function construirTabla() {
+  var cont = document.getElementById("contenido");
+  cont.innerHTML = "";
+
+  for (var s = 0; s < datos.length; s++) {
+    var sec = datos[s];
+    var div = document.createElement("div");
+    div.className = "seccion";
+
+    var tit = document.createElement("div");
+    tit.className = "titulo-sec";
+    tit.style.background = sec.color;
+    tit.innerHTML = sec.titulo;
+    div.appendChild(tit);
+
+    var scroll = document.createElement("div");
+    scroll.className = "scroll";
+
+    var table = document.createElement("table");
+
+    var thead = document.createElement("thead");
+    var trh = document.createElement("tr");
+    var cols = ["Producto", "Unid/Caja", "Precio x Unid", "Precio x Caja", "Sugerido"];
+    for (var c = 0; c < cols.length; c++) {
+      var th = document.createElement("th");
+      th.textContent = cols[c];
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    for (var f = 0; f < sec.filas.length; f++) {
+      var fila = sec.filas[f];
+      var tr = document.createElement("tr");
+
+      // Col 0: nombre (no editable)
+      var tdN = document.createElement("td");
+      tdN.textContent = fila[0];
+      tr.appendChild(tdN);
+
+      // Col 1: unid/caja (no editable)
+      var tdU = document.createElement("td");
+      tdU.className = "num";
+      tdU.textContent = (fila[1] === "" ? "-" : fila[1]);
+      tr.appendChild(tdU);
+
+      // Col 2: precio x unid (editable)
+      var td2 = document.createElement("td");
+      var span2 = document.createElement("span");
+      span2.className = "valor";
+      span2.textContent = formatoPrecio(fila[2]);
+      td2.appendChild(span2);
+      hacerCeldaEditable(td2, s, f, 2);
+      tr.appendChild(td2);
+
+      // Col 3: precio x caja (editable)
+      var td3 = document.createElement("td");
+      var span3 = document.createElement("span");
+      span3.className = "valor";
+      span3.textContent = formatoPrecio(fila[3]);
+      td3.appendChild(span3);
+      hacerCeldaEditable(td3, s, f, 3);
+      tr.appendChild(td3);
+
+      // Col 4: sugerido (editable, rojo)
+      var td4 = document.createElement("td");
+      var span4 = document.createElement("span");
+      span4.className = "valor sug";
+      span4.textContent = formatoPrecio(fila[4]);
+      td4.appendChild(span4);
+      hacerCeldaEditable(td4, s, f, 4);
+      tr.appendChild(td4);
+
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    div.appendChild(scroll);
+    cont.appendChild(div);
+  }
+}
+
+function guardarPagina() {
+  var datosStr = JSON.stringify(datos);
+  var html = document.documentElement.outerHTML;
+  var marca = "var datos = ";
+  var inicio = html.indexOf(marca);
+  var fin = html.indexOf("\n", html.indexOf("];", inicio)) + 1;
+  var reemplazo = "var datos = " + datosStr + ";\n";
+  var htmlNuevo = html.slice(0, inicio) + reemplazo + html.slice(fin);
+
+  var blob = new Blob([htmlNuevo], {type: "text/html;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "grisel_precios.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  var btn = document.getElementById("btnGuardar");
+  btn.textContent = "Guardado!";
+  btn.className = "listo";
+  setTimeout(function() {
+    btn.textContent = "Guardar pagina";
+    btn.className = "";
+  }, 3000);
+}
+
+construirTabla();
+
+</script>
+</body>
+</html>
